@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Lunaria Atelier</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+</head>
+<body>
+  <header class="navbar">
+    <a href="#" class="brand"><span class="brand-flower">✳</span><span>Lunaria Atelier</span></a>
+    <nav class="nav-links">
+      <a href="#inicio">Inicio</a><a href="#colecciones">Colección</a><a href="#fila-2">Detalles</a><a href="#fila-5">Arte</a><a href="#fila-8">Objetos</a><a href="#footer">Nosotros</a>
+    </nav>
+    <div class="nav-icons">
+      <button aria-label="Buscar">⌕</button><button aria-label="Perfil">♙</button><button aria-label="Carrito">♧</button>
+    </div>
+    <button class="menu-toggle" id="menuToggle" aria-label="Abrir menú">☰</button>
+  </header>
+
+  <section class="hero" id="inicio">
+    <div class="hero-image"></div>
+    <div class="hero-content">
+      <span class="eyebrow">UN UNIVERSO CREATIVO</span>
+      <h1>Objetos<br>para soñar<br>despierto</h1>
+      <span class="small-star">✳</span>
+      <p>Diseños poéticos y coleccionables<br>que habitan entre el arte, la naturaleza<br>y la imaginación.</p>
+      <a href="#colecciones" class="hero-button">Explorar colección <span>→</span></a>
+    </div>
+  </section>
+
+  <main id="colecciones"><div id="galleryRows"></div></main>
+
+  <section class="editorial-banner">
+    <div class="editorial-image"></div>
+    <div class="editorial-content">
+      <span class="eyebrow">EDICIÓN LIMITADA</span>
+      <h2>Colecciones<br>curadas</h2>
+      <p>Piezas de arte y diseño inspiradas<br>en mundos oníricos, la botánica sagrada<br>y la belleza de lo imperfecto.</p>
+      <a href="#colecciones" class="dark-button">Explorar colecciones <span>→</span></a>
+    </div>
+  </section>
+
+  <section class="quote-strip">
+    <div class="quote-art"></div>
+    <p>Un universo de formas, colores<br>y símbolos para una vida más poética.</p>
+  </section>
+
+  <footer id="footer">
+    <div class="footer-main">
+      <div class="footer-brand">
+        <h2>Lunaria Atelier</h2><p>ARTE · OBJETOS · MUNDOS POSIBLES</p>
+        <div class="socials"><a href="#">Instagram</a><a href="#">Pinterest</a><a href="#">TikTok</a></div>
+      </div>
+      <div class="footer-contact">
+        <h3>Un universo para compartir</h3>
+        <p>Noticias, novedades y pequeños<br>fragmentos de nuestro mundo.</p>
+        <form class="newsletter" onsubmit="return false;">
+          <input type="email" placeholder="Tu correo electrónico"><button type="button">Suscribirme</button>
+        </form>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <div class="footer-nav"><a href="#inicio">Inicio</a><a href="#colecciones">Colección</a><a href="#fila-3">Detalles</a><a href="#fila-5">Arte</a><a href="#fila-8">Objetos</a><a href="#footer">Nosotros</a></div>
+      <div class="footer-legal"><span>© Lunaria Atelier</span><a href="#">Privacidad</a><a href="#">Contacto</a></div>
+    </div>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>
