@@ -1,74 +1,117 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Lunaria Atelier</title>
-  <link rel="stylesheet" href="style.css">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MoonShine · Galería</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght,SOFT@1,9..144,600,100&display=swap">
+<style>
+:root{--fondo:#1b0a2a;--claro:#fff4f8;--tinta:#24082f;--rosa:#ff5cb4;--amarillo:#f9ce05;--sans:'Outfit',system-ui,sans-serif;--vidrio:rgba(255,255,255,.12)}
+*{box-sizing:border-box;margin:0;padding:0}
+[hidden]{display:none!important}
+body{color:var(--claro);font:400 1.05rem/1.7 var(--sans);background:radial-gradient(circle at 8% 15%,rgba(255,0,158,.38),transparent 35%),radial-gradient(circle at 92% 45%,rgba(12,181,223,.32),transparent 38%),radial-gradient(circle at 20% 85%,rgba(249,206,5,.2),transparent 35%),var(--fondo);background-attachment:fixed}
+:focus-visible{outline:3px solid var(--amarillo);outline-offset:3px}
+h2{font:italic 600 clamp(2rem,5vw,3rem)/1.3 'Fraunces',serif;font-variation-settings:"SOFT" 100;color:var(--rosa);margin-bottom:.6rem}
+.boton{display:inline-block;padding:.5rem 2rem;border-radius:999px;background:var(--amarillo);color:var(--tinta);text-decoration:none;font-weight:600}
+.ampliada{position:fixed;inset:0;z-index:50;display:flex;align-items:center;justify-content:center;padding:5vh 8vw;background:rgba(27,10,42,.96)}
+.ampliada img{max-width:100%;max-height:88vh;border-radius:18px}
+.ampliada #cerrar{position:absolute;top:1rem;right:1rem;width:44px;height:44px;border:0;border-radius:50%;background:var(--amarillo);font-size:1.8rem;cursor:pointer}
+.flecha{border:0;line-height:1;cursor:pointer}
+.cabeza{margin:20px 2.5vw;padding:1.2rem;text-align:center;border-radius:30px;background:var(--vidrio)}
+.filtros{display:flex;flex-wrap:wrap;justify-content:center;gap:.6rem;margin-top:1rem}
+.filtros button{font:600 1rem var(--sans);padding:.45rem 1.2rem;border:0;border-radius:999px;background:var(--vidrio);color:var(--claro);cursor:pointer}
+.filtros button[aria-pressed="true"]{background:var(--amarillo);color:var(--tinta)}
+#muro{columns:4 260px;column-gap:14px;padding:0 2.5vw 2rem}
+#muro button{display:block;width:100%;margin-bottom:14px;padding:0;border:0;background:var(--vidrio);border-radius:20px;overflow:hidden;cursor:zoom-in;break-inside:avoid;min-height:120px}
+#muro img{width:100%;height:auto}
+.ampliada .izq,.ampliada .der{position:absolute;top:50%}
+.ampliada .izq{left:2vw}.ampliada .der{right:2vw}
+.ampliada .izq,.ampliada .der{width:auto;height:auto;background:none;border-radius:0;color:#fff;font-size:3.5rem}
+@media(max-width:800px){#muro{columns:2;column-gap:8px;padding:0 10px 2rem}#muro button{margin-bottom:8px;border-radius:14px;min-height:90px}.cabeza{margin:10px}}
+</style>
 </head>
 <body>
-  <header class="navbar">
-    <a href="#" class="brand"><span class="brand-flower">✳</span><span>Lunaria Atelier</span></a>
-    <nav class="nav-links">
-      <a href="#inicio">Inicio</a><a href="#colecciones">Colección</a><a href="#fila-2">Detalles</a><a href="#fila-5">Arte</a><a href="#fila-8">Objetos</a><a href="#footer">Nosotros</a>
-    </nav>
-    <div class="nav-icons">
-      <button aria-label="Buscar">⌕</button><button aria-label="Perfil">♙</button><button aria-label="Carrito">♧</button>
-    </div>
-    <button class="menu-toggle" id="menuToggle" aria-label="Abrir menú">☰</button>
-  </header>
 
-  <section class="hero" id="inicio">
-    <div class="hero-image"></div>
-    <div class="hero-content">
-      <span class="eyebrow">UN UNIVERSO CREATIVO</span>
-      <h1>Objetos<br>para soñar<br>despierto</h1>
-      <span class="small-star">✳</span>
-      <p>Diseños poéticos y coleccionables<br>que habitan entre el arte, la naturaleza<br>y la imaginación.</p>
-      <a href="#colecciones" class="hero-button">Explorar colección <span>→</span></a>
-    </div>
-  </section>
+<div class="cabeza">
+  <h2>Galería</h2>
+  <a class="boton" href="https://0omoonshineo0portafolio.vercel.app">← Volver al portafolio</a>
+  <div class="filtros" id="filtros"></div>
+</div>
 
-  <main id="colecciones"><div id="galleryRows"></div></main>
+<main id="muro"></main>
 
-  <section class="editorial-banner">
-    <div class="editorial-image"></div>
-    <div class="editorial-content">
-      <span class="eyebrow">EDICIÓN LIMITADA</span>
-      <h2>Colecciones<br>curadas</h2>
-      <p>Piezas de arte y diseño inspiradas<br>en mundos oníricos, la botánica sagrada<br>y la belleza de lo imperfecto.</p>
-      <a href="#colecciones" class="dark-button">Explorar colecciones <span>→</span></a>
-    </div>
-  </section>
+<div class="ampliada" id="ampliada" hidden>
+  <button id="cerrar" aria-label="Cerrar">×</button>
+  <button class="flecha izq" id="antes" aria-label="Anterior">‹</button>
+  <img id="grande" src="" alt="">
+  <button class="flecha der" id="despues" aria-label="Siguiente">›</button>
+</div>
 
-  <section class="quote-strip">
-    <div class="quote-art"></div>
-    <p>Un universo de formas, colores<br>y símbolos para una vida más poética.</p>
-  </section>
+<script>
+/* Si agregas fotos, solo cambia el número "total" */
+const categorias = [
+  { nombre: 'Ciudad',        base: 'ciudad-',    total: 15, cifras: 3 },
+  { nombre: 'Fauna y flora', base: 'fauna-',     total: 35, cifras: 3 },
+  { nombre: 'Producto',      base: 'PRODUCTO-',  total: 10, cifras: 1 },
+  { nombre: 'Reportaje',     base: 'REPORTAJE-', total: 11, cifras: 3 },
+  { nombre: 'Retratos',      base: 'RETRATO-',   total: 28, cifras: 1 },
+  { nombre: 'FX',            base: 'MFX-',       total: 11, cifras: 3 }
+];
+const carpeta = 'galeria/';
+const tipos = ['avif', 'jpg', 'jpeg', 'png', 'webp', 'AVIF', 'JPG'];
+const $ = s => document.querySelector(s);
+const muro = $('#muro');
+let actual = 0;
 
-  <footer id="footer">
-    <div class="footer-main">
-      <div class="footer-brand">
-        <h2>Lunaria Atelier</h2><p>ARTE · OBJETOS · MUNDOS POSIBLES</p>
-        <div class="socials"><a href="#">Instagram</a><a href="#">Pinterest</a><a href="#">TikTok</a></div>
-      </div>
-      <div class="footer-contact">
-        <h3>Un universo para compartir</h3>
-        <p>Noticias, novedades y pequeños<br>fragmentos de nuestro mundo.</p>
-        <form class="newsletter" onsubmit="return false;">
-          <input type="email" placeholder="Tu correo electrónico"><button type="button">Suscribirme</button>
-        </form>
-      </div>
-    </div>
-    <div class="footer-bottom">
-      <div class="footer-nav"><a href="#inicio">Inicio</a><a href="#colecciones">Colección</a><a href="#fila-3">Detalles</a><a href="#fila-5">Arte</a><a href="#fila-8">Objetos</a><a href="#footer">Nosotros</a></div>
-      <div class="footer-legal"><span>© Lunaria Atelier</span><a href="#">Privacidad</a><a href="#">Contacto</a></div>
-    </div>
-  </footer>
+function mostrar(filtro) {
+  muro.textContent = '';
+  categorias.filter(c => filtro === 'Todo' || c.nombre === filtro).forEach(c => {
+    for (let n = 1; n <= c.total; n++) {
+      const ruta = carpeta + c.base + String(n).padStart(c.cifras, '0') + '.';
+      const boton = document.createElement('button');
+      const img = document.createElement('img');
+      let t = 0;
+      img.alt = c.nombre + ' ' + n;
+      img.loading = 'lazy';
+      img.onload = () => boton.style.minHeight = '0';
+      img.onerror = () => { if (++t < tipos.length) img.src = ruta + tipos[t]; else boton.remove(); };
+      img.src = ruta + tipos[0];
+      boton.appendChild(img);
+      boton.onclick = () => abrir([...muro.children].indexOf(boton));
+      muro.appendChild(boton);
+    }
+  });
+  document.querySelectorAll('#filtros button').forEach(b => b.setAttribute('aria-pressed', b.textContent === filtro));
+}
 
-  <script src="script.js"></script>
+function abrir(i) {
+  const total = muro.children.length;
+  actual = (i + total) % total;
+  const img = muro.children[actual].querySelector('img');
+  $('#grande').src = img.src;
+  $('#grande').alt = img.alt;
+  $('#ampliada').hidden = false;
+  document.body.style.overflow = 'hidden';
+}
+function cerrar() { $('#ampliada').hidden = true; document.body.style.overflow = ''; }
+
+['Todo', ...categorias.map(c => c.nombre)].forEach(nombre => {
+  const b = document.createElement('button');
+  b.textContent = nombre;
+  b.onclick = () => mostrar(nombre);
+  $('#filtros').appendChild(b);
+});
+$('#cerrar').onclick = cerrar;
+$('#antes').onclick = () => abrir(actual - 1);
+$('#despues').onclick = () => abrir(actual + 1);
+$('#ampliada').onclick = e => { if (e.target.id === 'ampliada') cerrar(); };
+addEventListener('keydown', e => {
+  if ($('#ampliada').hidden) return;
+  if (e.key === 'Escape') cerrar();
+  if (e.key === 'ArrowLeft') abrir(actual - 1);
+  if (e.key === 'ArrowRight') abrir(actual + 1);
+});
+mostrar('Todo');
+</script>
 </body>
 </html>
