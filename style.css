@@ -82,3 +82,5 @@ main{display:grid;gap:34px}
   .izq{left:4px}.der{right:4px}
 }
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.banner,.mini{align-items:center;display:flex;justify-content:center;opacity:1}
+.banner{justify-content:flex-end}.banner:not(:has(img)){padding-right:22%}
