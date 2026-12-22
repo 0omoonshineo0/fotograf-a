@@ -23,47 +23,80 @@ function poner(img, c, n, fallo) {
   img.src = ruta + tipos[0];
 }
 
-categorias.forEach((c, i) => {
-  const tablero = document.createElement('section');
-  tablero.className = 'tablero vidrio ' + c.patron;
-  tablero.id = 'cat' + i;
-  tablero.innerHTML = `<h2>${c.nombre}</h2><button class="flecha izq" aria-label="Anteriores">‹</button><div class="marco"></div><button class="flecha der" aria-label="Siguientes">›</button>`;
-  $('#muro').appendChild(tablero);
+function llenar(slot, c, n) {
+  n = (n + c.total) % c.total;
+  const img = document.createElement('img');
+  slot.textContent = '';
+  slot.appendChild(img);
+  poner(img, c, n, () => { slot.textContent = nombreDe(c, n); });
+  slot.onclick = () => abrir(c, n);
+}
+const cada = f => { if (!quieto) return setInterval(() => { if (!abierta && !document.hidden) f(); }, SEGUNDOS * 1000); };
 
-  const enlace = document.createElement('a');
-  enlace.href = '#cat' + i;
-  enlace.textContent = c.nombre;
-  $('#menu').appendChild(enlace);
-
-  const marco = tablero.querySelector('.marco');
+/* cada recuadro con data-cat es un carrusel */
+document.querySelectorAll('[data-cat]').forEach(sec => {
+  const c = categorias[sec.dataset.cat];
+  const slots = [...sec.querySelectorAll('.slot')];
+  const puntos = [...sec.querySelectorAll('.puntos i')];
+  const paso = puntos.length ? 1 : slots.length;
   let inicio = 0, reloj;
-
-  function pintar() {
-    marco.textContent = '';
-    for (let j = 0; j < c.cupos; j++) {
-      const n = (inicio + j) % c.total;
-      const foto = document.createElement('button');
-      foto.className = 'foto';
-      const img = document.createElement('img');
-      poner(img, c, n, () => { foto.textContent = nombreDe(c, n); });
-      foto.appendChild(img);
-      foto.onclick = () => abrir(c, n);
-      marco.appendChild(foto);
-    }
-  }
-  function girar(d) {
-    inicio = (inicio + d * c.cupos + c.total) % c.total;
-    pintar();
-  }
-  function reiniciar() {
-    clearInterval(reloj);
-    if (!quieto) reloj = setInterval(() => { if (!abierta && !document.hidden) girar(1); }, SEGUNDOS * 1000);
-  }
-  tablero.querySelector('.izq').onclick = () => { girar(-1); reiniciar(); };
-  tablero.querySelector('.der').onclick = () => { girar(1); reiniciar(); };
+  const pintar = () => {
+    slots.forEach((slot, i) => llenar(slot, c, inicio + i));
+    puntos.forEach((p, i) => p.classList.toggle('activo', i === inicio % puntos.length));
+  };
+  const girar = d => { inicio = (inicio + d * paso + c.total) % c.total; pintar(); };
+  const reiniciar = () => { clearInterval(reloj); reloj = cada(() => girar(1)); };
+  sec.querySelectorAll('.flecha').forEach(f => f.onclick = () => { girar(Number(f.dataset.d)); reiniciar(); });
   pintar();
   reiniciar();
 });
+
+/* foto al azar de la portada */
+function alAzar() {
+  const c = categorias[Math.floor(Math.random() * categorias.length)];
+  llenar($('.azar'), c, Math.floor(Math.random() * c.total));
+}
+alAzar();
+cada(alAzar);
+
+/* curvas que encajan (solo en computador) */
+function forma(el, puntos, r = 24) {
+  let d = '';
+  puntos.forEach((p, i) => {
+    const hacia = q => {
+      const dx = q[0] - p[0], dy = q[1] - p[1], l = Math.hypot(dx, dy);
+      return [p[0] + dx / l * r, p[1] + dy / l * r];
+    };
+    const a = hacia(puntos[(i + puntos.length - 1) % puntos.length]);
+    const b = hacia(puntos[(i + 1) % puntos.length]);
+    d += `${i ? 'L' : 'M'}${a} Q${p} ${b} `;
+  });
+  el.style.clipPath = `path('${d}Z')`;
+}
+function recortar() {
+  const celular = matchMedia('(max-width: 800px)').matches;
+  document.querySelectorAll('.p').forEach(el => {
+    if (celular) { el.style.clipPath = ''; return; }
+    const W = el.offsetWidth, H = el.offsetHeight;
+    const T = el.parentElement.clientWidth - 32;
+    if (el.classList.contains('banner')) {
+      const x = T * .42 + 16, y = 240;
+      forma(el, [[0,0],[W,0],[W,H],[x,H],[x,y],[0,y]]);
+    } else if (el.classList.contains('ele')) {
+      const t = T * 44 / 98, y = 196;
+      forma(el, [[0,0],[t,0],[t,y],[W,y],[W,H],[0,H]]);
+    } else if (el.classList.contains('gancho')) {
+      const x = T * 20 / 98 + 16, y = 180;
+      forma(el, [[0,0],[W,0],[W,H],[x,H],[x,y],[0,y]]);
+    } else {
+      const y = H - 50, a = W * .22, b = W * .78;
+      forma(el, [[0,0],[W,0],[W,y],[b,y],[b,H],[a,H],[a,y],[0,y]]);
+    }
+  });
+}
+const medidor = new ResizeObserver(recortar);
+document.querySelectorAll('.p').forEach(el => medidor.observe(el));
+addEventListener('resize', recortar);
 
 /* foto ampliada */
 function abrir(c, n) {
