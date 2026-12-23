@@ -92,9 +92,13 @@ main{display:grid;gap:34px}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 .banner,.mini{align-items:center;display:flex;justify-content:center;opacity:1}
 .banner{justify-content:flex-end}.banner:not(:has(img)){padding-right:22%}
-/* fotos completas, sin cortar caras */
-.slot::before{content:"";position:absolute;inset:-24px;background:var(--foto) center/cover;filter:blur(18px) brightness(.65)}
-.slot img{object-fit:contain}
+/* fauna con cinco recuadros y columnas de uno */
+.columna .slot:nth-of-type(2){flex:1;height:auto;min-height:230px}
+.fauna .f1{grid-area:1/3}.fauna .f2{grid-area:2/1/4/2}.fauna .f3{grid-area:2/2/4/4}
+.fauna .f4,.fauna .f5{grid-area:1/4/4/6;width:calc(50% - 7px)}
+.fauna .f5{justify-self:end}
+.escena,.tira,.columna,.arriba{overflow:visible}
+@media(max-width:800px){.fauna .slot{grid-area:auto;width:100%}.fauna .f5{grid-column:span 2}}
 </style>
 </head>
 <body>
@@ -114,13 +118,13 @@ main{display:grid;gap:34px}
   </section>
   <section class="p vidrio gancho" data-cat="5">
     <div class="arriba"><button class="slot"></button><div><h2>Reportaje</h2><p>Historias contadas en imágenes.</p></div></div>
-    <div class="columna"><button class="flecha" data-d="-1" aria-label="Anteriores">⌃</button><button class="slot"></button><button class="slot"></button><button class="flecha" data-d="1" aria-label="Siguientes">⌄</button></div>
+    <div class="columna"><button class="flecha" data-d="-1" aria-label="Anteriores">⌃</button><button class="slot"></button><button class="flecha" data-d="1" aria-label="Siguientes">⌄</button></div>
   </section>
 </div>
 
 <section class="fauna vidrio" data-cat="4"><button class="flecha izq" data-d="-1" aria-label="Anteriores">‹</button><button class="flecha der" data-d="1" aria-label="Siguientes">›</button>
   <div class="texto"><h2>Fauna y flora</h2><p>Pequeños mundos naturales.</p></div>
-  <button class="slot f1"></button><button class="slot f2"></button><button class="slot f3"></button><button class="slot f4"></button><button class="slot f5"></button><button class="slot f6"></button><button class="slot f7"></button>
+  <button class="slot f1"></button><button class="slot f2"></button><button class="slot f3"></button><button class="slot f4"></button><button class="slot f5"></button>
 </section>
 
 <section class="p vidrio retrato" data-cat="0">
@@ -136,7 +140,7 @@ main{display:grid;gap:34px}
   </section>
   <section class="p vidrio gancho" data-cat="3">
     <div class="arriba"><button class="slot"></button><div><h2>MFX</h2><p>Maquillaje de efectos especiales.</p></div></div>
-    <div class="columna"><button class="flecha" data-d="-1" aria-label="Anteriores">⌃</button><button class="slot"></button><button class="slot"></button><button class="flecha" data-d="1" aria-label="Siguientes">⌄</button></div>
+    <div class="columna"><button class="flecha" data-d="-1" aria-label="Anteriores">⌃</button><button class="slot"></button><button class="flecha" data-d="1" aria-label="Siguientes">⌄</button></div>
   </section>
 </div>
 </main>
@@ -179,12 +183,22 @@ function llenar(slot, c, n) {
   const img = document.createElement('img');
   slot.textContent = '';
   slot.appendChild(img);
-  slot.style.removeProperty('--foto');
-  img.onload = () => slot.style.setProperty('--foto', `url("${img.src}")`);
   poner(img, c, n, () => { slot.textContent = nombreDe(c, n); });
   slot.onclick = () => abrir(c, n);
 }
 const cada = () => {}; // sin cambio automático
+
+/* animación suave al pasar fotos */
+function deslizar(elementos, eje, desde, hasta, op1, op2, ms) {
+  if (quieto) return Promise.resolve();
+  return Promise.all(elementos.map(el => {
+    const anim = el.animate(
+      [{ translate: eje === 'X' ? `${desde * 70}px 0` : `0 ${desde * 70}px`, opacity: op1 },
+       { translate: eje === 'X' ? `${hasta * 70}px 0` : `0 ${hasta * 70}px`, opacity: op2 }],
+      { duration: ms, easing: 'cubic-bezier(.22,.75,.25,1)', fill: 'forwards' });
+    return anim.finished.then(() => { if (op2) el.getAnimations().forEach(x => x instanceof CSSAnimation || x.cancel()); });
+  }));
+}
 
 /* cada recuadro con data-cat es un carrusel */
 document.querySelectorAll('[data-cat]').forEach(sec => {
@@ -197,7 +211,26 @@ document.querySelectorAll('[data-cat]').forEach(sec => {
     slots.forEach((slot, i) => llenar(slot, c, inicio + i));
     puntos.forEach((p, i) => p.classList.toggle('activo', i === inicio % puntos.length));
   };
-  const girar = d => { inicio = (inicio + d * paso + c.total) % c.total; pintar(); };
+  let moviendo = false;
+  const girar = async d => {
+    if (moviendo) return;
+    moviendo = true;
+    const n = slots.length;
+    const cajas = slots.map(s => s.getBoundingClientRect());
+    inicio = (inicio + d + c.total) % c.total;
+    pintar();
+    if (!quieto) await Promise.all(slots.map((s, i) => {
+      const de = cajas[(i + d + n) % n], a = cajas[i];
+      const vuelta = d > 0 ? i === n - 1 : i === 0; /* la foto que entra */
+      s.style.transformOrigin = '0 0';
+      const anim = s.animate([
+        { transform: `translate(${de.left - a.left}px, ${de.top - a.top}px) scale(${de.width / a.width}, ${de.height / a.height})`, opacity: vuelta ? 0 : 1 },
+        { transform: 'none', opacity: getComputedStyle(s).opacity }
+      ], { duration: 700, easing: 'cubic-bezier(.45,.05,.25,1)' });
+      return anim.finished.then(() => { s.style.transformOrigin = ''; });
+    }));
+    moviendo = false;
+  };
   const reiniciar = () => { clearInterval(reloj); reloj = cada(() => girar(1)); };
   sec.querySelectorAll('.flecha').forEach(f => f.onclick = () => { girar(Number(f.dataset.d)); reiniciar(); });
   pintar();
@@ -263,7 +296,7 @@ function cerrar() {
   $('#ampliada').hidden = true;
   document.body.style.overflow = '';
 }
-const mover = d => abrir(abierta.c, abierta.n + d);
+const mover = d => { abrir(abierta.c, abierta.n + d); deslizar([$('#grande')], 'X', d, 0, 0, 1, 450); };
 $('#cerrar').onclick = cerrar;
 $('#antes').onclick = () => mover(-1);
 $('#despues').onclick = () => mover(1);
