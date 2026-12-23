@@ -92,6 +92,9 @@ main{display:grid;gap:34px}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 .banner,.mini{align-items:center;display:flex;justify-content:center;opacity:1}
 .banner{justify-content:flex-end}.banner:not(:has(img)){padding-right:22%}
+/* fotos completas, sin cortar caras */
+.slot::before{content:"";position:absolute;inset:-24px;background:var(--foto) center/cover;filter:blur(18px) brightness(.65)}
+.slot img{object-fit:contain}
 </style>
 </head>
 <body>
@@ -176,6 +179,8 @@ function llenar(slot, c, n) {
   const img = document.createElement('img');
   slot.textContent = '';
   slot.appendChild(img);
+  slot.style.removeProperty('--foto');
+  img.onload = () => slot.style.setProperty('--foto', `url("${img.src}")`);
   poner(img, c, n, () => { slot.textContent = nombreDe(c, n); });
   slot.onclick = () => abrir(c, n);
 }
