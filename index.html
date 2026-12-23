@@ -179,7 +179,7 @@ function llenar(slot, c, n) {
   poner(img, c, n, () => { slot.textContent = nombreDe(c, n); });
   slot.onclick = () => abrir(c, n);
 }
-const cada = f => { if (!quieto) return setInterval(() => { if (!abierta && !document.hidden) f(); }, SEGUNDOS * 1000); };
+const cada = () => {}; // sin cambio automático
 
 /* cada recuadro con data-cat es un carrusel */
 document.querySelectorAll('[data-cat]').forEach(sec => {
